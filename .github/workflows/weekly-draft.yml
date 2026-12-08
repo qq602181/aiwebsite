@@ -53,12 +53,16 @@ jobs:
           git checkout -b "$branch"
           git commit -m "content: 内容工厂产出 $(date -u +%F)"
           git push origin "$branch"
+          body="$(cat <<'PRBODY'
+          本周内容工厂的产出：
+          - **教程草稿**（`src/content/tutorials/`）：默认 `draft: true`，不会上线。审阅修改后把 `draft: true` 改成 `draft: false` 再合并即发布。
+          - **多平台改写稿**（`distribution/<slug>/`）：公众号 / 小红书 / X thread / 知识星球四份，供你手动复制到各平台发布，不进站点。
+          - **运行日志**（`src/content/logs/`）：已记录本次动作，合并后显示在 /log/。
+          PRBODY
+          )"
           gh pr create \
             --title "🏭 内容工厂产出 $(date -u +%F)" \
-            --body "本周内容工厂的产出：
-          - **教程草稿**（\`src/content/tutorials/\`）：默认 \`draft: true\`，不会上线。审阅修改后，把 frontmatter 里的 \`draft: true\` 改成 \`draft: false\` 再合并即发布。
-          - **多平台改写稿**（\`distribution/<slug>/\`）：公众号 / 小红书 / X thread / 知识星球四份，供你手动复制到各平台发布，不进站点。
-          - **运行日志**（\`src/content/logs/\`）：已记录本次动作，合并后显示在 /log/。" \
+            --body "$body" \
             --base main \
             --head "$branch" \
             --draft
