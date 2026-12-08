@@ -5,12 +5,12 @@
 // 需要 ANTHROPIC_API_KEY；没有则直接跳过。
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { complete, getProvider } from './lib/llm.mjs';
 
 const TUTORIAL_DIR = path.resolve('src/content/tutorials');
 const DIST_DIR = path.resolve('distribution');
 const LOGS_DIR = path.resolve('src/content/logs');
 const DIST_STATE = path.resolve('data/distributed.json');
-const MODEL = 'claude-sonnet-4-6';
 const TODAY = new Date().toISOString().slice(0, 10);
 
 const PLATFORMS = [
@@ -84,30 +84,6 @@ function parsePlatforms(text) {
   return parts;
 }
 
-async function callClaude(key, messages) {
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {
-      'x-api-key': key,
-      'anthropic-version': '2023-06-01',
-      'content-type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: MODEL,
-      max_tokens: 4000,
-      system: messages.system,
-      messages: [{ role: 'user', content: messages.user }],
-    }),
-  });
-  if (!res.ok) throw new Error(`Claude HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  const data = await res.json();
-  return (data.content || [])
-    .filter((b) => b.type === 'text')
-    .map((b) => b.text)
-    .join('')
-    .trim();
-}
-
 async function writeLog(title, text) {
   try {
     await fs.mkdir(LOGS_DIR, { recursive: true });
@@ -120,9 +96,8 @@ async function writeLog(title, text) {
 }
 
 async function main() {
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) {
-    console.log('[distribute] 未配置 ANTHROPIC_API_KEY，跳过。');
+  if (!getProvider()) {
+    console.log('[distribute] 未配置大模型 API（DEEPSEEK_API_KEY 或 ANTHROPIC_API_KEY），跳过。');
     return;
   }
 
@@ -139,8 +114,9 @@ async function main() {
   const madeArticles = [];
   for (const article of todo) {
     try {
-      const text = await callClaude(key, buildMessages(article));
-      const parts = parsePlatforms(text);
+      const messages = buildMessages(article);
+      const text = await complete({ system: messages.system, user: messages.user, maxTokens: 4000 });
+      const parts = parsePlatforms(text || '');
       const dir = path.join(DIST_DIR, article.id);
       await fs.mkdir(dir, { recursive: true });
 

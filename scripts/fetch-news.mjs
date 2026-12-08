@@ -2,6 +2,7 @@
 // 有 ANTHROPIC_API_KEY 就生成中文分组要点；没有就退回原始标题汇总，保证能跑。
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { complete, providerLabel } from './lib/llm.mjs';
 
 const NEWS_DIR = path.resolve('src/content/news');
 const LOGS_DIR = path.resolve('src/content/logs');
@@ -84,47 +85,26 @@ function dedupe(items) {
   return out;
 }
 
-async function summarizeWithClaude(items, date) {
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return null;
-
+async function summarizeWithLLM(items, date) {
   const list = items
     .slice(0, 18)
     .map((it, i) => `${i + 1}. ${it.title} — ${it.link}`)
     .join('\n');
 
-  const body = {
-    model: 'claude-haiku-4-5-20251001',
-    max_tokens: 1400,
-    system:
-      '你是一名中文技术资讯编辑，读者关心「本地部署大模型」和「AI Agent / 数字员工 / 多智能体协作」。' +
-      '请把给定条目按主题分成 2-3 组，每组用 1-2 句中文写要点，并保留原文链接（Markdown 链接格式）。' +
-      '只基于给定标题和链接，不要编造事实或细节。只输出 Markdown 正文，不要重复大标题。',
-    messages: [{ role: 'user', content: `日期：${date}\n以下是候选条目：\n${list}` }],
-  };
-
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {
-      'x-api-key': key,
-      'anthropic-version': '2023-06-01',
-      'content-type': 'application/json',
-    },
-    body: JSON.stringify(body),
-  });
-
-  if (!res.ok) {
-    console.warn(`[claude] HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  try {
+    const text = await complete({
+      maxTokens: 1400,
+      system:
+        '你是一名中文技术资讯编辑，读者关心「本地部署大模型」和「AI Agent / 数字员工 / 多智能体协作」。' +
+        '请把给定条目按主题分成 2-3 组，每组用 1-2 句中文写要点，并保留原文链接（Markdown 链接格式）。' +
+        '只基于给定标题和链接，不要编造事实或细节。只输出 Markdown 正文，不要重复大标题。',
+      user: `日期：${date}\n以下是候选条目：\n${list}`,
+    });
+    return text || null;
+  } catch (e) {
+    console.warn(`[news] 汇总失败：${e.message}`);
     return null;
   }
-
-  const data = await res.json();
-  const text = (data.content || [])
-    .filter((b) => b.type === 'text')
-    .map((b) => b.text)
-    .join('')
-    .trim();
-  return text || null;
 }
 
 async function writeLog(date, title, text) {
@@ -142,7 +122,7 @@ async function writeLog(date, title, text) {
 function fallbackMarkdown(items) {
   const lines = items.slice(0, 18).map((it) => `- [${it.title}](${it.link})`);
   return (
-    '> 本次未配置 Claude API，以下为原始标题汇总。设置环境变量 ANTHROPIC_API_KEY 即可自动生成中文要点。\n\n' +
+    '> 本次未配置大模型 API（DEEPSEEK_API_KEY 或 ANTHROPIC_API_KEY），以下为原始标题汇总。配置任一即可自动生成中文要点。\n\n' +
     lines.join('\n')
   );
 }
@@ -169,7 +149,7 @@ async function main() {
     return;
   }
 
-  const summary = await summarizeWithClaude(all, date);
+  const summary = await summarizeWithLLM(all, date);
   const body = summary || fallbackMarkdown(all);
   const frontmatter = `---\ntitle: "AI 情报速览 · ${date}"\ndate: ${date}\n---\n\n`;
 
@@ -182,7 +162,7 @@ async function main() {
     date,
     '每日情报已更新',
     `从 ${FEEDS.length} 个信息源抓取并去重后得到 ${all.length} 条候选资讯，` +
-      `${summary ? '已由 Claude 汇总为中文要点' : '未配置 Claude API，回退为原始标题汇总'}，` +
+      `${summary ? `已由 ${providerLabel()} 汇总为中文要点` : '未配置大模型 API，回退为原始标题汇总'}，` +
       `已发布《AI 情报速览 · ${date}》。`
   );
 }

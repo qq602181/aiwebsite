@@ -4,12 +4,12 @@
 // 需要 ANTHROPIC_API_KEY；没有则直接跳过。
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { complete, getProvider } from './lib/llm.mjs';
 
 const NEWS_DIR = path.resolve('src/content/news');
 const TUTORIAL_DIR = path.resolve('src/content/tutorials');
 const LOGS_DIR = path.resolve('src/content/logs');
 const TOPICS_FILE = path.resolve('data/topics.json');
-const MODEL = 'claude-sonnet-4-6';
 const TODAY = new Date().toISOString().slice(0, 10);
 
 async function readJson(file, fallback) {
@@ -126,32 +126,6 @@ function buildMessages(topic, news, existing) {
   };
 }
 
-async function callClaude(key, messages, maxTokens = 4500) {
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {
-      'x-api-key': key,
-      'anthropic-version': '2023-06-01',
-      'content-type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: MODEL,
-      max_tokens: maxTokens,
-      system: messages.system,
-      messages: [{ role: 'user', content: messages.user }],
-    }),
-  });
-  if (!res.ok) {
-    throw new Error(`Claude HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  }
-  const data = await res.json();
-  return (data.content || [])
-    .filter((b) => b.type === 'text')
-    .map((b) => b.text)
-    .join('')
-    .trim();
-}
-
 async function writeLog(title, text) {
   try {
     await fs.mkdir(LOGS_DIR, { recursive: true });
@@ -172,9 +146,8 @@ function slugify(s) {
 }
 
 async function main() {
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) {
-    console.log('[draft] 未配置 ANTHROPIC_API_KEY，跳过。');
+  if (!getProvider()) {
+    console.log('[draft] 未配置大模型 API（DEEPSEEK_API_KEY 或 ANTHROPIC_API_KEY），跳过。');
     return;
   }
 
@@ -188,8 +161,8 @@ async function main() {
   }
 
   const messages = buildMessages(topic, news, existing);
-  const text = await callClaude(key, messages);
-  const out = parseOutput(text);
+  const text = await complete({ system: messages.system, user: messages.user, maxTokens: 4500 });
+  const out = parseOutput(text || '');
 
   if (!out.TITLE || !out.body) {
     console.error('[draft] 模型输出缺少 TITLE 或正文，放弃写入。');
