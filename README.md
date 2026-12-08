@@ -56,7 +56,7 @@ free: true
 1. **唯一需要手动配置的（可选）**：仓库 Settings → Secrets and variables → Actions → Secrets 新增 `ANTHROPIC_API_KEY`（Claude API key）。
    - 不配置也能跑：每日资讯会退回原始标题汇总，且不生成 AI 教程草稿。
 2. **自动化时间表**（北京时间）：
-   - 每天 09:17 抓资讯 → 提交 → 自动触发部署。
+   - 每天 09:17 抓资讯 → 提交 → 同一 workflow 内直接构建部署（机器人推送不会触发其它 workflow）。
    - 每天 09:47 IndexNow 把 sitemap 里的页面推给 Bing 等搜索引擎（默认用 Pages 地址，可用仓库变量 `SITE_URL` 覆盖）。
    - 每周一 10:23 生成一篇 AI 教程草稿并开 PR，等你审阅合并后自动部署。
    - 想马上试：Actions 页面点 **Run workflow** 手动触发。
