@@ -4,7 +4,7 @@ description: "全程离线跑通本地 RAG 知识库：Ollama 部署模型、emb
 publishDate: 2026-12-08
 tags: ["本地部署", "RAG", "Ollama"]
 keyword: "本地 RAG 知识库"
-draft: true
+draft: false
 free: true
 ---
 
