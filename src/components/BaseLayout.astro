@@ -5,7 +5,7 @@ interface Props {
   title?: string;
   description?: string;
   ogType?: 'website' | 'article';
-  article?: { published: Date; tags?: string[] };
+  article?: { published: Date; tags?: string[]; keyword?: string };
 }
 
 const {
@@ -34,7 +34,9 @@ const articleJsonLd = article
       datePublished: article.published.toISOString(),
       url: canonical,
       author: { '@type': 'Organization', name: 'AI 实操指南' },
-      ...(article.tags?.length ? { keywords: article.tags.join(',') } : {}),
+      ...(article.tags?.length || article.keyword
+        ? { keywords: [...(article.tags ?? []), article.keyword].filter(Boolean).join(',') }
+        : {}),
     })
   : null;
 

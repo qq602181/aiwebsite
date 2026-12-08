@@ -8,6 +8,7 @@ const tutorials = defineCollection({
     description: z.string(),
     publishDate: z.coerce.date(),
     tags: z.array(z.string()).default([]),
+    keyword: z.string().optional(),
     draft: z.boolean().default(false),
     free: z.boolean().default(true),
   }),

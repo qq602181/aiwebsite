@@ -1,0 +1,3 @@
+{
+  "distributed": ["local-llm-ollama", "digital-employees-multi-agent"]
+}

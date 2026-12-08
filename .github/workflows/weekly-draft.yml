@@ -1,4 +1,4 @@
-name: Weekly AI Draft
+name: Weekly Content Factory
 
 on:
   schedule:
@@ -11,7 +11,7 @@ permissions:
   pull-requests: write
 
 jobs:
-  draft:
+  content:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,10 +24,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Generate draft
+      - name: Generate tutorial draft
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: node scripts/generate-article.mjs
+
+      - name: Generate multi-platform distribution drafts
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node scripts/distribute.mjs
 
       - name: Build check
         run: npm run build
@@ -36,20 +41,24 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if git diff --quiet -- src/content/tutorials && [ -z "$(git ls-files --others --exclude-standard src/content/tutorials)" ]; then
-            echo "本周没有生成草稿，跳过 PR。"
+          git add src/content/tutorials src/content/logs data
+          if [ -d distribution ]; then git add distribution; fi
+          if git diff --cached --quiet; then
+            echo "本周没有产出，跳过 PR。"
             exit 0
           fi
-          git config user.name "draft-bot"
-          git config user.email "draft-bot@users.noreply.github.com"
-          branch="auto/draft-$(date -u +%Y%m%d-%H%M)"
+          git config user.name "content-bot"
+          git config user.email "content-bot@users.noreply.github.com"
+          branch="auto/content-$(date -u +%Y%m%d-%H%M)"
           git checkout -b "$branch"
-          git add src/content/tutorials
-          git commit -m "draft: AI 教程草稿 $(date -u +%F)"
+          git commit -m "content: 内容工厂产出 $(date -u +%F)"
           git push origin "$branch"
           gh pr create \
-            --title "📝 AI 教程草稿 $(date -u +%F)" \
-            --body "本周自动生成的教程草稿，默认 \`draft: true\`，不会上线。审阅修改后，把 frontmatter 里的 \`draft: true\` 改成 \`draft: false\` 再合并即可发布。" \
+            --title "🏭 内容工厂产出 $(date -u +%F)" \
+            --body "本周内容工厂的产出：
+          - **教程草稿**（\`src/content/tutorials/\`）：默认 \`draft: true\`，不会上线。审阅修改后，把 frontmatter 里的 \`draft: true\` 改成 \`draft: false\` 再合并即发布。
+          - **多平台改写稿**（\`distribution/<slug>/\`）：公众号 / 小红书 / X thread / 知识星球四份，供你手动复制到各平台发布，不进站点。
+          - **运行日志**（\`src/content/logs/\`）：已记录本次动作，合并后显示在 /log/。" \
             --base main \
             --head "$branch" \
             --draft

@@ -31,6 +31,7 @@ title: "标题"
 description: "一句话摘要"
 publishDate: 2026-12-08
 tags: ["本地部署"]
+keyword: "目标搜索词"   # 可选，用于文章结构化数据
 draft: false
 free: true
 ---
@@ -38,9 +39,15 @@ free: true
 
 > **重要**：教程正文务必写你自己的实操记录（命令、输出、截图、踩坑），再让 AI 帮忙润色。纯 AI 生成的教程会露馅、砸口碑。当前两篇是骨架稿，标了「待补」。
 
-### AI 自动写草稿（每周，需人工审）
+### 内容工厂（每周，需人工审）
 
-`scripts/generate-article.mjs` 会从近 7 天资讯里选题，用 Claude（Sonnet）写一篇教程草稿，frontmatter 默认 `draft: true`（不会上线）。GitHub Actions 每周一自动把它提交到新分支并开 **草稿 PR**——你在 PR 里审怎么改都行，确认后把 `draft: true` 改成 `false` 再合并即发布。AI 负责生产，你负责把关。
+每周一 GitHub Actions 跑「内容工厂」，产出一个 **草稿 PR**，你审核后合并即发布。AI 负责生产，你负责把关。
+
+- **选题库**：`data/topics.json` 里排着一串待写选题（`id` / `title` / `keyword` / `tags` / `brief`）。`scripts/generate-article.mjs` 每次取第一个「还没写成教程」的选题来写，写完就换下一个。选题库写完会自动退回从近 7 天资讯里选题。**想加选题就改这个文件。**
+- **教程草稿**：结合选题的目标关键词写 1000~1600 字，自动带 1~2 处指向已有教程的内链（利于 SEO），frontmatter 默认 `draft: true`（不会上线）。审阅修改后把 `draft: true` 改成 `draft: false` 再合并即发布。
+- **多平台分发**：`scripts/distribute.mjs` 会把**已发布**的教程改写为公众号 / 小红书 / X thread / 知识星球四份草稿，放在 `distribution/<slug>/`，供你手动复制到各平台发布。已分发过的记在 `data/distributed.json`，不会重复花钱。
+
+> 这些都需要仓库里配置 `ANTHROPIC_API_KEY`（见下文「部署上线」），否则自动跳过。
 
 ## AI 自动更新情报
 
@@ -60,7 +67,7 @@ free: true
 2. **自动化时间表**（北京时间）：
    - 每天 09:17 抓资讯 → 提交 → 同一 workflow 内直接构建部署（机器人推送不会触发其它 workflow）。
    - 每天 09:47 IndexNow 把 sitemap 里的页面推给 Bing 等搜索引擎（默认用 Pages 地址，可用仓库变量 `SITE_URL` 覆盖）。
-   - 每周一 10:23 生成一篇 AI 教程草稿并开 PR，等你审阅合并后自动部署。
+   - 每周一 10:23「内容工厂」：按选题库写一篇教程草稿 + 为已发布教程生成多平台改写稿，合成一个草稿 PR，等你审阅合并后自动部署。
    - 想马上试：Actions 页面点 **Run workflow** 手动触发。
 3. **自定义域名（可选）**：仓库 Settings → Pages → Custom domain 绑定；然后更新 `astro.config.mjs` 的 `site`/`base`、以及仓库变量 `SITE_URL`。
 4. **换回 Cloudflare Pages 等根路径部署**：去掉 `astro.config.mjs` 里的 `base`，并把 `src/lib/paths.ts` 的 `basePath` 保持为 `/` 即可（代码已兼容无子路径的部署）。

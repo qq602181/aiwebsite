@@ -10,6 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "news": "node scripts/fetch-news.mjs",
+    "draft": "node scripts/generate-article.mjs",
+    "distribute": "node scripts/distribute.mjs",
     "astro": "astro"
   },
   "dependencies": {

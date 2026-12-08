@@ -1,0 +1,79 @@
+[
+  {
+    "id": "local-rag",
+    "title": "用 Ollama + 本地向量库搭一个离线 RAG 问答",
+    "keyword": "本地 RAG 知识库",
+    "tags": ["本地部署", "RAG"],
+    "brief": "讲清 embedding 模型选型、文档切分、向量检索、把检索结果喂给本地模型，全程离线跑通。"
+  },
+  {
+    "id": "lmstudio-vs-ollama",
+    "title": "LM Studio 和 Ollama 到底怎么选",
+    "keyword": "LM Studio Ollama 对比",
+    "tags": ["本地部署", "选型"],
+    "brief": "从使用场景、易用性、API、性能、生态几个维度对比，给出「你该选哪个」的判断清单。"
+  },
+  {
+    "id": "vllm-deploy",
+    "title": "用 vLLM 部署一个高并发的本地推理服务",
+    "keyword": "vLLM 部署",
+    "tags": ["本地部署", "推理"],
+    "brief": "讲 PagedAttention 为什么快、怎么起服务、和 Ollama 的分工，以及什么时候值得上 vLLM。"
+  },
+  {
+    "id": "quant-pick",
+    "title": "本地跑大模型，量化怎么选：GGUF / AWQ / GPTQ",
+    "keyword": "大模型 量化 选型",
+    "tags": ["本地部署", "量化"],
+    "brief": "解释几种量化格式的区别、画质/速度/显存三者的取舍，给一张按场景选量化的对照表。"
+  },
+  {
+    "id": "gpu-vram",
+    "title": "显存测算：消费级显卡真能跑多大模型",
+    "keyword": "显存 大模型 显卡",
+    "tags": ["本地部署", "硬件"],
+    "brief": "给出显存≈权重+KV cache+开销的估算方法，按 8/12/16/24G 显存给出能跑什么模型和量化的现实建议。"
+  },
+  {
+    "id": "agent-tools",
+    "title": "给数字员工装工具：函数调用与工具编排入门",
+    "keyword": "AI Agent 工具调用",
+    "tags": ["数字员工", "工具调用"],
+    "brief": "讲清 function calling 的机制、怎么定义工具、怎么处理多步调用与出错重试，给出最小可跑示例思路。"
+  },
+  {
+    "id": "agent-memory",
+    "title": "给数字员工加记忆：短期记忆与长期记忆怎么做",
+    "keyword": "AI Agent 记忆",
+    "tags": ["数字员工", "记忆"],
+    "brief": "讲对话缓冲、摘要记忆、向量长期记忆的取舍，以及记忆什么时候反而拖后腿。"
+  },
+  {
+    "id": "multiagent-orchestration",
+    "title": "多智能体协作的三种编排模式",
+    "keyword": "多智能体 编排",
+    "tags": ["数字员工", "多智能体"],
+    "brief": "串行流水线、主管-工人、辩论三种编排各自的适用场景与坑，给出怎么选。"
+  },
+  {
+    "id": "prompt-role",
+    "title": "把大模型变成靠谱数字员工：提示词设计",
+    "keyword": "数字员工 提示词",
+    "tags": ["数字员工", "提示词"],
+    "brief": "讲角色设定、任务边界、输出约束、失败兜底的写法，避免「看起来很忙其实在瞎编」。"
+  },
+  {
+    "id": "ollama-api",
+    "title": "用 Ollama 的 API 把本地模型接进自己的应用",
+    "keyword": "Ollama API",
+    "tags": ["本地部署", "开发"],
+    "brief": "从本地 HTTP 接口讲起，流式输出、参数调整、对接前端，给出一个能跑的最小集成思路。"
+  },
+  {
+    "id": "ai-search-geo",
+    "title": "让内容被 AI 搜索引用：GEO 入门",
+    "keyword": "GEO 生成式引擎优化",
+    "tags": ["SEO", "GEO"],
+    "brief": "讲 AI 搜索（ChatGPT/Perplexity）引用内容的偏好：结构化、可溯源、问答式段落，给出可操作的优化清单。"
+  }
+]
