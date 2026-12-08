@@ -8,11 +8,12 @@ if (!siteUrl) {
   process.exit(0);
 }
 
-const base = new URL(siteUrl);
+// SITE_URL 是部署根地址（如 https://qq602181.github.io/aiwebsite/）
+const base = new URL(siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`);
 
 let urls = [];
 try {
-  const res = await fetch(new URL('/sitemap.xml', base), {
+  const res = await fetch(new URL('sitemap.xml', base), {
     headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ai-tutorial-site/1.0)' },
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -35,7 +36,7 @@ const res = await fetch('https://api.indexnow.org/indexnow', {
   body: JSON.stringify({
     host: base.host,
     key: KEY,
-    keyLocation: new URL(`/${KEY}.txt`, base).href,
+    keyLocation: new URL(`${KEY}.txt`, base).href,
     urlList: urls.slice(0, 10000),
   }),
 });

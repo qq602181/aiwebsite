@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../components/BaseLayout.astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { withBase } from '../../lib/paths';
 
 export async function getStaticPaths() {
   const news = await getCollection('news');
@@ -39,6 +40,6 @@ const dateFmt = (d: Date) =>
   <section class="cta">
     <h2>想动手而不只是看新闻？</h2>
     <p>把资讯变成能跑的系统，从本地部署与数字员工实操开始。</p>
-    <a class="btn btn-ghost" href="/courses/">查看课程 →</a>
+    <a class="btn btn-ghost" href={withBase('/courses/')}>查看课程 →</a>
   </section>
 </BaseLayout>

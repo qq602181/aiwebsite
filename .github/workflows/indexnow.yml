@@ -18,5 +18,6 @@ jobs:
 
       - name: Ping IndexNow
         env:
-          SITE_URL: ${{ vars.SITE_URL }}
+          # 未设置仓库变量时默认用 GitHub Pages 地址
+          SITE_URL: ${{ vars.SITE_URL || 'https://qq602181.github.io/aiwebsite/' }}
         run: node scripts/ping-indexnow.mjs

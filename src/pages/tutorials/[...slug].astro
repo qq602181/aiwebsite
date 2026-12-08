@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../components/BaseLayout.astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { withBase } from '../../lib/paths';
 
 export async function getStaticPaths() {
   const tutorials = await getCollection('tutorials', ({ data }) => !data.draft);
@@ -41,6 +42,6 @@ const dateFmt = (d: Date) =>
   <section class="cta">
     <h2>想搭整套数字员工系统？</h2>
     <p>这篇帮你跑通单点。完整的分工、协作与编排方案在课程里。</p>
-    <a class="btn btn-ghost" href="/courses/">查看课程 →</a>
+    <a class="btn btn-ghost" href={withBase('/courses/')}>查看课程 →</a>
   </section>
 </BaseLayout>

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../components/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import { withBase } from '../lib/paths';
 
 const tutorials = (await getCollection('tutorials', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf()
@@ -42,8 +43,8 @@ const dateFmt = (d: Date) =>
       这里只讲“真的能跑起来”的东西：怎么本地部署大模型，怎么把模型变成有分工的数字员工，以及它们之间怎么协作。
     </p>
     <div class="actions">
-      <a class="btn btn-primary" href="/tutorials/">浏览教程</a>
-      <a class="btn btn-ghost" href="/courses/">查看完整课程</a>
+      <a class="btn btn-primary" href={withBase('/tutorials/')}>浏览教程</a>
+      <a class="btn btn-ghost" href={withBase('/courses/')}>查看完整课程</a>
     </div>
   </section>
 
@@ -62,11 +63,11 @@ const dateFmt = (d: Date) =>
   <section class="section">
     <div class="section-head">
       <h2>最新教程</h2>
-      <a href="/tutorials/">全部 →</a>
+      <a href={withBase('/tutorials/')}>全部 →</a>
     </div>
     <div class="post-list">
       {latestTutorials.map((t) => (
-        <a class="post-item" href={`/tutorials/${t.id}/`}>
+        <a class="post-item" href={withBase(`/tutorials/${t.id}/`)}>
           <h3>{t.data.title}</h3>
           <p class="muted" style="margin: 4px 0 8px">{t.data.description}</p>
           <div class="post-meta">
@@ -81,11 +82,11 @@ const dateFmt = (d: Date) =>
   <section class="section">
     <div class="section-head">
       <h2>最新 AI 情报</h2>
-      <a href="/news/">全部 →</a>
+      <a href={withBase('/news/')}>全部 →</a>
     </div>
     <div class="post-list">
       {latestNews.map((n) => (
-        <a class="post-item" href={`/news/${n.id}/`}>
+        <a class="post-item" href={withBase(`/news/${n.id}/`)}>
           <h3>{n.data.title}</h3>
           <div class="post-meta">
             <span>{dateFmt(n.data.date)}</span>
@@ -99,6 +100,6 @@ const dateFmt = (d: Date) =>
   <section class="cta">
     <h2>想系统学会？</h2>
     <p>免费教程带你跑通单点，付费课程带你搭出一整支能干活的数字员工团队。</p>
-    <a class="btn btn-ghost" href="/courses/">了解课程 →</a>
+    <a class="btn btn-ghost" href={withBase('/courses/')}>了解课程 →</a>
   </section>
 </BaseLayout>

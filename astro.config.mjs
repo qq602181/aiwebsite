@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
-  // 部署后在 Cloudflare Pages / GitHub Actions 中设置 SITE_URL，sitemap、RSS、canonical 都依赖它
-  site: process.env.SITE_URL ?? 'https://ai-guide.pages.dev',
+  // 当前部署目标：GitHub Pages 项目站点
+  site: 'https://qq602181.github.io',
+  base: '/aiwebsite',
 });

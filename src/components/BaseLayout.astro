@@ -1,4 +1,6 @@
 ---
+import { basePath, withBase } from '../lib/paths';
+
 interface Props {
   title?: string;
   description?: string;
@@ -13,7 +15,7 @@ const {
   article,
 } = Astro.props;
 
-const site = Astro.site ?? new URL('https://ai-guide.pages.dev');
+const site = Astro.site ?? new URL('https://qq602181.github.io');
 const canonical = new URL(Astro.url.pathname, site).href; // URL.pathname 和 site 都是绝对安全值
 
 const websiteJsonLd = JSON.stringify({
@@ -44,7 +46,8 @@ const nav = [
 ];
 
 const path = Astro.url.pathname;
-const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const isActive = (href: string) =>
+  href === '/' ? path === basePath : path.startsWith(withBase(href));
 ---
 
 <!doctype html>
@@ -56,7 +59,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" type="application/rss+xml" title="AI 实操指南 RSS" href={new URL('/rss.xml', site).href} />
+    <link rel="alternate" type="application/rss+xml" title="AI 实操指南 RSS" href={new URL(withBase('/rss.xml'), site).href} />
     <meta property="og:site_name" content="AI 实操指南" />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
@@ -66,16 +69,16 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     <meta name="twitter:card" content="summary" />
     <script type="application/ld+json" set:html={websiteJsonLd} />
     {articleJsonLd && <script type="application/ld+json" set:html={articleJsonLd} />}
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="icon" href={withBase('/favicon.ico')} />
   </head>
   <body>
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand" href="/"><span class="dot"></span>AI 实操指南</a>
+        <a class="brand" href={basePath}><span class="dot"></span>AI 实操指南</a>
         <nav>
           {nav.map((n) => (
-            <a href={n.href} class:list={[{ active: isActive(n.href) }]}>{n.label}</a>
+            <a href={withBase(n.href)} class:list={[{ active: isActive(n.href) }]}>{n.label}</a>
           ))}
         </nav>
       </div>
@@ -85,7 +88,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     </main>
     <footer class="site-footer">
       <div class="container">
-        <p>© {new Date().getFullYear()} AI 实操指南 · 专注本地大模型与数字员工实操 · <a href="/rss.xml" style="text-decoration: underline">RSS</a></p>
+        <p>© {new Date().getFullYear()} AI 实操指南 · 专注本地大模型与数字员工实操 · <a href={withBase('/rss.xml')} style="text-decoration: underline">RSS</a></p>
       </div>
     </footer>
 

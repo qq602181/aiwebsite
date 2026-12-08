@@ -8,7 +8,7 @@
 - **Markdown 内容**：教程在 `src/content/tutorials/`，资讯在 `src/content/news/`。
 - **定时任务**：GitHub Actions 每日抓 RSS + Claude 汇总 → 自动提交；每周生成 AI 教程草稿并开 PR。
 - **SEO**：自动生成 `sitemap.xml`、`rss.xml`、`robots.txt`、canonical / Open Graph / JSON-LD；部署后由 IndexNow 主动推送（Bing 等）。
-- **部署**：Cloudflare Pages（免费），push 即自动构建。
+- **部署**：GitHub Pages（免费），push 到 `main` 自动构建部署：https://qq602181.github.io/aiwebsite/
 
 ## 本地开发
 
@@ -49,23 +49,21 @@ free: true
 - 没设：退回原始标题汇总，保证能跑。
 - 换信息源：改脚本里的 `FEEDS` 数组（`filter: true` 表示需要关键词命中）。
 
-## 部署上线（Cloudflare Pages，免费）
+## 部署上线（GitHub Pages，免费，全自动）
 
-1. **建仓库**：GitHub 新建仓库 → `git init` / push 本项目到默认分支 `main`。
-2. **接 Cloudflare Pages**：Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git → 选仓库。
-   - 构建命令：`npm run build`；输出目录：`dist`；框架可留空或选 Astro。
-   - 环境变量：`SITE_URL` = 你的站点地址（首次部署后形如 `https://<项目名>.pages.dev`，也可以绑定自定义域名后改成正式域名）。同时建议加 `NODE_VERSION=22`。
-3. **配 GitHub 自动化**：仓库 Settings → Secrets and variables → Actions：
-   - Secrets 新增 `ANTHROPIC_API_KEY`（Claude API key，两条自动写作流水线都需要）。
-   - Variables 新增 `SITE_URL`，值与 Cloudflare 里的一致（IndexNow 推送用）。
-4. **自动化时间表**（北京时间）：
-   - 每天 09:17 抓资讯 → 提交 → Cloudflare Pages 自动重新部署。
-   - 每天 09:47 IndexNow 把 sitemap 里的页面推给 Bing 等搜索引擎。
-   - 每周一 10:23 生成一篇 AI 教程草稿并开 PR，等你审阅合并。
+站点通过 `.github/workflows/deploy-pages.yml` 部署，push 到 `main` 即自动构建发布到 https://qq602181.github.io/aiwebsite/ 。
+
+1. **唯一需要手动配置的（可选）**：仓库 Settings → Secrets and variables → Actions → Secrets 新增 `ANTHROPIC_API_KEY`（Claude API key）。
+   - 不配置也能跑：每日资讯会退回原始标题汇总，且不生成 AI 教程草稿。
+2. **自动化时间表**（北京时间）：
+   - 每天 09:17 抓资讯 → 提交 → 自动触发部署。
+   - 每天 09:47 IndexNow 把 sitemap 里的页面推给 Bing 等搜索引擎（默认用 Pages 地址，可用仓库变量 `SITE_URL` 覆盖）。
+   - 每周一 10:23 生成一篇 AI 教程草稿并开 PR，等你审阅合并后自动部署。
    - 想马上试：Actions 页面点 **Run workflow** 手动触发。
-5. **自定义域名（可选）**：Cloudflare Pages → 项目 → Custom domains 绑定；绑好后把 `SITE_URL`（Pages 环境变量 + GitHub Variables）改成新域名。
+3. **自定义域名（可选）**：仓库 Settings → Pages → Custom domain 绑定；然后更新 `astro.config.mjs` 的 `site`/`base`、以及仓库变量 `SITE_URL`。
+4. **换回 Cloudflare Pages 等根路径部署**：去掉 `astro.config.mjs` 里的 `base`，并把 `src/lib/paths.ts` 的 `basePath` 保持为 `/` 即可（代码已兼容无子路径的部署）。
 
-费用：Cloudflare Pages 免费额度对个人博客绰绰有余；GitHub Actions 对公开仓库免费；域名约 ¥70/年；Claude API 按量计费（日常约每月几元）。百度主动推送需要百度搜索资源平台的 token，当前未接；先把 sitemap 提交到百度搜索资源平台即可。
+费用：GitHub Pages 与公开仓库的 Actions 全部免费；域名约 ¥70/年；Claude API 按量计费（日常约每月几元）。百度主动推送需要百度搜索资源平台的 token，当前未接；先把 sitemap 提交到百度搜索资源平台即可。
 
 ## 变现
 
