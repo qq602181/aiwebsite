@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../components/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const news = (await getCollection('news')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const dateFmt = (d: Date) =>
+  new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+---
+
+<BaseLayout title="AI 情报 · AI 实操指南" description="每日自动抓取并汇总的本地大模型与 AI Agent 资讯。">
+  <h1>AI 情报</h1>
+  <p class="muted" style="max-width: 620px; margin-bottom: 28px">
+    每天自动更新，聚焦本地大模型部署与数字员工 / 多智能体协作。
+  </p>
+
+  <div class="post-list">
+    {news.map((n) => (
+      <a class="post-item" href={`/news/${n.id}/`}>
+        <h3>{n.data.title}</h3>
+        <div class="post-meta">
+          <span>{dateFmt(n.data.date)}</span>
+          <span>每日自动更新</span>
+        </div>
+      </a>
+    ))}
+  </div>
+</BaseLayout>

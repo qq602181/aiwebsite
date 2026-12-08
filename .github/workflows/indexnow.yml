@@ -1,0 +1,22 @@
+name: IndexNow Ping
+
+on:
+  schedule:
+    # 每天 UTC 01:47（北京时间 09:47），等每日资讯 workflow 触发的部署完成后再推送
+    - cron: '47 1 * * *'
+  workflow_dispatch: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Ping IndexNow
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: node scripts/ping-indexnow.mjs

@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../components/BaseLayout.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const tutorials = await getCollection('tutorials', ({ data }) => !data.draft);
+  return tutorials.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'tutorials'>;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const dateFmt = (d: Date) =>
+  new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+---
+
+<BaseLayout
+  title={`${entry.data.title} · AI 实操指南`}
+  description={entry.data.description}
+  ogType="article"
+  article={{ published: entry.data.publishDate, tags: entry.data.tags }}
+>
+  <article class="prose">
+    <div class="post-meta" style="margin-bottom: 10px">
+      {entry.data.free ? <span class="badge-free">免费</span> : <span class="tag">付费</span>}
+      <span>{dateFmt(entry.data.publishDate)}</span>
+      {entry.data.tags.map((tag) => <span class="tag">{tag}</span>)}
+    </div>
+    <h1>{entry.data.title}</h1>
+    <p class="muted" style="font-size: 17px">{entry.data.description}</p>
+    <Content />
+  </article>
+
+  <section class="cta">
+    <h2>想搭整套数字员工系统？</h2>
+    <p>这篇帮你跑通单点。完整的分工、协作与编排方案在课程里。</p>
+    <a class="btn btn-ghost" href="/courses/">查看课程 →</a>
+  </section>
+</BaseLayout>

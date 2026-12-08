@@ -1,0 +1,104 @@
+---
+import BaseLayout from '../components/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const tutorials = (await getCollection('tutorials', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf()
+);
+const latestTutorials = tutorials.slice(0, 3);
+
+const news = (await getCollection('news')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const latestNews = news.slice(0, 3);
+
+const features = [
+  {
+    icon: '🧠',
+    title: '本地部署大模型',
+    text: '从零跑通 Ollama / LM Studio / vLLM，算清显存、选对量化，把大模型稳稳跑在自己机器上。',
+  },
+  {
+    icon: '🤖',
+    title: '搭出数字员工',
+    text: '把大模型变成能干活的数字员工：角色设定、工具调用、记忆与任务边界。',
+  },
+  {
+    icon: '🧩',
+    title: '分工与协作',
+    text: '多智能体怎么分工、怎么交接、怎么纠错，用编排把一支数字员工小队串起来。',
+  },
+];
+
+const dateFmt = (d: Date) =>
+  new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+---
+
+<BaseLayout>
+  <section class="hero">
+    <span class="tag">本地大模型 · 数字员工 · 实操</span>
+    <h1>把 AI 装进你自己的机器，<br />让它替你干活。</h1>
+    <p class="lead">
+      这里只讲“真的能跑起来”的东西：怎么本地部署大模型，怎么把模型变成有分工的数字员工，以及它们之间怎么协作。
+    </p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/tutorials/">浏览教程</a>
+      <a class="btn btn-ghost" href="/courses/">查看完整课程</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="grid">
+      {features.map((f) => (
+        <div class="card">
+          <div style="font-size: 26px; margin-bottom: 8px">{f.icon}</div>
+          <h3>{f.title}</h3>
+          <p class="muted" style="margin: 0">{f.text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>最新教程</h2>
+      <a href="/tutorials/">全部 →</a>
+    </div>
+    <div class="post-list">
+      {latestTutorials.map((t) => (
+        <a class="post-item" href={`/tutorials/${t.id}/`}>
+          <h3>{t.data.title}</h3>
+          <p class="muted" style="margin: 4px 0 8px">{t.data.description}</p>
+          <div class="post-meta">
+            <span>{dateFmt(t.data.publishDate)}</span>
+            {t.data.free ? <span class="badge-free">免费</span> : <span class="tag">付费</span>}
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>最新 AI 情报</h2>
+      <a href="/news/">全部 →</a>
+    </div>
+    <div class="post-list">
+      {latestNews.map((n) => (
+        <a class="post-item" href={`/news/${n.id}/`}>
+          <h3>{n.data.title}</h3>
+          <div class="post-meta">
+            <span>{dateFmt(n.data.date)}</span>
+            <span>每日自动更新</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="cta">
+    <h2>想系统学会？</h2>
+    <p>免费教程带你跑通单点，付费课程带你搭出一整支能干活的数字员工团队。</p>
+    <a class="btn btn-ghost" href="/courses/">了解课程 →</a>
+  </section>
+</BaseLayout>

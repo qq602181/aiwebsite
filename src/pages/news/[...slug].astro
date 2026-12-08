@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../components/BaseLayout.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const news = await getCollection('news');
+  return news.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'news'>;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const dateFmt = (d: Date) =>
+  new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+---
+
+<BaseLayout
+  title={`${entry.data.title} · AI 实操指南`}
+  description="AI 每日情报自动汇总。"
+  ogType="article"
+  article={{ published: entry.data.date }}
+>
+  <article class="prose">
+    <div class="post-meta" style="margin-bottom: 10px">
+      <span>{dateFmt(entry.data.date)}</span>
+      <span>每日自动更新</span>
+    </div>
+    <h1>{entry.data.title}</h1>
+    <Content />
+  </article>
+
+  <section class="cta">
+    <h2>想动手而不只是看新闻？</h2>
+    <p>把资讯变成能跑的系统，从本地部署与数字员工实操开始。</p>
+    <a class="btn btn-ghost" href="/courses/">查看课程 →</a>
+  </section>
+</BaseLayout>

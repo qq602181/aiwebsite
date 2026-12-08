@@ -1,0 +1,55 @@
+name: Weekly AI Draft
+
+on:
+  schedule:
+    # 每周一 UTC 02:23（北京时间 10:23）
+    - cron: '23 2 * * 1'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate draft
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node scripts/generate-article.mjs
+
+      - name: Build check
+        run: npm run build
+
+      - name: Open pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet -- src/content/tutorials && [ -z "$(git ls-files --others --exclude-standard src/content/tutorials)" ]; then
+            echo "本周没有生成草稿，跳过 PR。"
+            exit 0
+          fi
+          git config user.name "draft-bot"
+          git config user.email "draft-bot@users.noreply.github.com"
+          branch="auto/draft-$(date -u +%Y%m%d-%H%M)"
+          git checkout -b "$branch"
+          git add src/content/tutorials
+          git commit -m "draft: AI 教程草稿 $(date -u +%F)"
+          git push origin "$branch"
+          gh pr create \
+            --title "📝 AI 教程草稿 $(date -u +%F)" \
+            --body "本周自动生成的教程草稿，默认 \`draft: true\`，不会上线。审阅修改后，把 frontmatter 里的 \`draft: true\` 改成 \`draft: false\` 再合并即可发布。" \
+            --base main \
+            --head "$branch" \
+            --draft

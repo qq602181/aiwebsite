@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../components/BaseLayout.astro';
+
+// TODO: 把下面两个购买链接换成你的小报童 / 知识星球 / 爱发电链接
+const BUY_LINK = '#';
+const CONTACT_LINK = '#';
+
+const includes = [
+  '本地部署完整流程：Ollama / LM Studio / vLLM 的选型与安装',
+  '显存与量化测算表：按你的显卡选对模型，不爆显存',
+  '数字员工角色设计模板：角色、工具、记忆、任务边界一次配齐',
+  '多智能体分工与协作编排案例（含可运行代码）',
+  '一套「主管-执行-审核」的数字员工小队落地实录',
+  '持续更新的实战案例与常见坑合集',
+];
+
+const audience = [
+  '想在自己电脑或服务器上跑大模型，但一直被显存、量化绕晕的人',
+  '想把 AI 从「会聊天」变成「会干活」的独立开发者 / 小团队',
+  '已经会用 ChatGPT，想更进一步搭自动化工作流的人',
+];
+---
+
+<BaseLayout title="课程 · AI 实操指南" description="系统学习本地部署大模型 + 数字员工分工协作的完整课程。">
+  <h1>从本地大模型，到一支数字员工团队</h1>
+  <p class="lead muted" style="max-width: 660px">
+    免费教程帮你跑通单点；这门课程带你系统搭起来：本地把模型跑好，再把它们变成有分工、能协作、会交接的数字员工小队。
+  </p>
+
+  <div class="two-col" style="margin-top: 32px">
+    <div>
+      <h2>你会得到</h2>
+      <ul class="check">
+        {includes.map((item) => <li>{item}</li>)}
+      </ul>
+
+      <h2 style="margin-top: 28px">适合谁</h2>
+      <ul class="check">
+        {audience.map((item) => <li>{item}</li>)}
+      </ul>
+
+      <h2 style="margin-top: 28px">怎么学</h2>
+      <p class="muted" style="margin: 0">
+        每个模块都是「先跑通、再理解、最后复用」：给可复现的步骤和代码，你自己动手跑一遍，再用模板套到自己的场景上。
+      </p>
+    </div>
+
+    <aside class="card" style="position: sticky; top: 84px">
+      <div class="post-meta" style="margin-bottom: 10px"><span class="tag">完整课程</span></div>
+      <div class="price">¥199<small> / 一次性</small></div>
+      <p class="muted" style="font-size: 14px; margin: 10px 0 18px">
+        含上面全部模块，后续更新免费。先看免费教程，跑通了再买不迟。
+      </p>
+      <a class="btn btn-primary" href={BUY_LINK} style="width: 100%; justify-content: center">立即购买</a>
+      <a class="btn btn-ghost" href={CONTACT_LINK} style="width: 100%; justify-content: center; margin-top: 10px">
+        先咨询 / 看试看
+      </a>
+      <p class="muted" style="font-size: 12.5px; margin: 14px 0 0">
+        购买与交付通过小报童 / 知识星球完成，支持微信支付。
+      </p>
+    </aside>
+  </div>
+
+  <section class="cta">
+    <h2>还没决定？</h2>
+    <p>先把两篇免费教程跑一遍，亲眼看看能不能跑起来，再决定要不要系统学。</p>
+    <a class="btn btn-ghost" href="/tutorials/">去看免费教程 →</a>
+  </section>
+</BaseLayout>

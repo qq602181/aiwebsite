@@ -1,0 +1,204 @@
+---
+interface Props {
+  title?: string;
+  description?: string;
+  ogType?: 'website' | 'article';
+  article?: { published: Date; tags?: string[] };
+}
+
+const {
+  title = 'AI 实操指南',
+  description = '本地部署大模型、搭建数字员工团队的实操教程',
+  ogType = 'website',
+  article,
+} = Astro.props;
+
+const site = Astro.site ?? new URL('https://ai-guide.pages.dev');
+const canonical = new URL(Astro.url.pathname, site).href; // URL.pathname 和 site 都是绝对安全值
+
+const websiteJsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'AI 实操指南',
+  url: site.href,
+});
+
+const articleJsonLd = article
+  ? JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: title,
+      description,
+      datePublished: article.published.toISOString(),
+      url: canonical,
+      author: { '@type': 'Organization', name: 'AI 实操指南' },
+      ...(article.tags?.length ? { keywords: article.tags.join(',') } : {}),
+    })
+  : null;
+
+const nav = [
+  { href: '/', label: '首页' },
+  { href: '/tutorials/', label: '教程' },
+  { href: '/news/', label: 'AI 情报' },
+  { href: '/courses/', label: '课程' },
+];
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title="AI 实操指南 RSS" href={new URL('/rss.xml', site).href} />
+    <meta property="og:site_name" content="AI 实操指南" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json" set:html={websiteJsonLd} />
+    {articleJsonLd && <script type="application/ld+json" set:html={articleJsonLd} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/"><span class="dot"></span>AI 实操指南</a>
+        <nav>
+          {nav.map((n) => (
+            <a href={n.href} class:list={[{ active: isActive(n.href) }]}>{n.label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main class="container">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <p>© {new Date().getFullYear()} AI 实操指南 · 专注本地大模型与数字员工实操 · <a href="/rss.xml" style="text-decoration: underline">RSS</a></p>
+      </div>
+    </footer>
+
+    <style is:global>
+      :root {
+        --bg: #fbfbfd;
+        --fg: #1a1a2e;
+        --muted: #5b6070;
+        --line: #e5e7ef;
+        --accent: #5b5bd6;
+        --accent-soft: #eef0ff;
+        --card: #fff;
+        --radius: 14px;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: inherit; text-decoration: none; }
+      .container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+      .site-header {
+        position: sticky; top: 0; z-index: 10;
+        background: rgba(251, 251, 253, .85);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      .header-inner { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+      .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; letter-spacing: .2px; }
+      .brand .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+      nav { display: flex; gap: 6px; }
+      nav a { padding: 7px 12px; border-radius: 9px; color: var(--muted); font-size: 14.5px; font-weight: 500; }
+      nav a:hover { color: var(--fg); background: var(--accent-soft); }
+      nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+      main { padding: 44px 0 70px; }
+      h1, h2, h3 { line-height: 1.25; letter-spacing: -.01em; }
+      h1 { font-size: clamp(30px, 5vw, 46px); margin: 0 0 16px; }
+      h2 { font-size: 24px; margin: 0 0 14px; }
+      h3 { font-size: 19px; margin: 0 0 8px; }
+      p { margin: 0 0 14px; }
+      .muted { color: var(--muted); }
+
+      .btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 11px 20px; border-radius: 11px; font-weight: 600; font-size: 15px;
+        border: 1px solid transparent; transition: .15s;
+      }
+      .btn-primary { background: var(--accent); color: #fff; }
+      .btn-primary:hover { filter: brightness(1.07); }
+      .btn-ghost { border-color: var(--line); background: var(--card); color: var(--fg); }
+      .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+      .hero { padding: 20px 0 40px; }
+      .hero .lead { font-size: 18px; color: var(--muted); max-width: 640px; margin-bottom: 26px; }
+      .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+      .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+      .card:hover { border-color: #d7d9ea; box-shadow: 0 8px 28px -18px rgba(40, 40, 90, .35); }
+
+      .section { padding: 34px 0 0; }
+      .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+      .section-head h2 { margin: 0; }
+      .section-head a { font-size: 14px; color: var(--accent); font-weight: 600; }
+
+      .post-list { display: grid; gap: 12px; }
+      .post-item { display: block; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+      .post-item:hover { border-color: #d7d9ea; }
+      .post-item h3 { margin-bottom: 4px; }
+      .post-meta { font-size: 13px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+      .tag { display: inline-block; font-size: 12px; background: var(--accent-soft); color: var(--accent); padding: 2px 9px; border-radius: 999px; font-weight: 600; }
+      .badge-free { font-size: 12px; background: #e7f7ee; color: #0f8a4d; padding: 2px 9px; border-radius: 999px; font-weight: 600; }
+
+      .prose { max-width: 720px; }
+      .prose h2 { margin-top: 34px; }
+      .prose h3 { margin-top: 24px; }
+      .prose ul, .prose ol { padding-left: 22px; }
+      .prose li { margin: 6px 0; }
+      .prose code { background: #f0f1f7; padding: 2px 6px; border-radius: 6px; font-size: .9em; }
+      .prose pre { background: #15151f; color: #e8e8f5; padding: 16px 18px; border-radius: 12px; overflow: auto; }
+      .prose pre code { background: none; padding: 0; color: inherit; }
+      .prose blockquote { border-left: 3px solid var(--accent); margin: 16px 0; padding: 4px 0 4px 16px; color: var(--muted); }
+      .prose a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+      .prose table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 15px; }
+      .prose th, .prose td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; }
+      .prose th { background: #f5f6fb; }
+
+      .cta { background: linear-gradient(135deg, #5b5bd6, #7c5bd6); color: #fff; border-radius: 18px; padding: 34px; margin-top: 44px; }
+      .cta h2 { color: #fff; }
+      .cta p { color: rgba(255, 255, 255, .88); }
+      .cta .btn-ghost { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .3); color: #fff; }
+
+      .two-col { display: grid; gap: 26px; grid-template-columns: 1.3fr .7fr; align-items: start; }
+      .price { font-size: 40px; font-weight: 800; letter-spacing: -.02em; }
+      .price small { font-size: 15px; color: var(--muted); font-weight: 500; }
+      ul.check { list-style: none; padding: 0; margin: 0; }
+      ul.check li { padding: 7px 0 7px 26px; position: relative; }
+      ul.check li::before { content: '✓'; position: absolute; left: 0; color: var(--accent); font-weight: 800; }
+
+      .site-footer { border-top: 1px solid var(--line); padding: 26px 0; color: var(--muted); font-size: 14px; text-align: center; }
+
+      @media (max-width: 720px) {
+        .two-col { grid-template-columns: 1fr; }
+        nav a { padding: 6px 8px; font-size: 13.5px; }
+        main { padding-top: 28px; }
+      }
+    </style>
+  </body>
+</html>
