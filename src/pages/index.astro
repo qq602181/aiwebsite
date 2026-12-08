@@ -13,6 +13,11 @@ const news = (await getCollection('news')).sort(
 );
 const latestNews = news.slice(0, 3);
 
+const logs = (await getCollection('logs')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const latestLogs = logs.slice(0, 3);
+
 const features = [
   {
     icon: '🧠',
@@ -96,6 +101,26 @@ const dateFmt = (d: Date) =>
       ))}
     </div>
   </section>
+
+  {latestLogs.length > 0 && (
+    <section class="section">
+      <div class="section-head">
+        <h2>数字员工日志</h2>
+        <a href={withBase('/log/')}>全部 →</a>
+      </div>
+      <div class="post-list">
+        {latestLogs.map((l) => (
+          <a class="post-item" href={withBase('/log/')}>
+            <h3>{l.data.title}</h3>
+            <div class="post-meta">
+              <span>{dateFmt(l.data.date)}</span>
+              <span>自动记录</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
 
   <section class="cta">
     <h2>想系统学会？</h2>

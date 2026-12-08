@@ -6,7 +6,7 @@ export const GET: APIRoute = async ({ site }) => {
   const base = site ?? new URL('https://qq602181.github.io');
   const root = new URL(basePath, base); // 建在 /aiwebsite/ 之下
   const toAbs = (p: string) => new URL(p.replace(/^\//, ''), root).href;
-  const paths = new Set(['/', '/tutorials/', '/news/', '/courses/']);
+  const paths = new Set(['/', '/tutorials/', '/news/', '/log/', '/courses/']);
 
   for (const t of await getCollection('tutorials', ({ data }) => !data.draft)) {
     paths.add(`/tutorials/${t.id}/`);

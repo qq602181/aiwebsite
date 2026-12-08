@@ -42,6 +42,7 @@ const nav = [
   { href: '/', label: '首页' },
   { href: '/tutorials/', label: '教程' },
   { href: '/news/', label: 'AI 情报' },
+  { href: '/log/', label: '日志' },
   { href: '/courses/', label: '课程' },
 ];
 
@@ -168,6 +169,15 @@ const isActive = (href: string) =>
       .post-meta { font-size: 13px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
       .tag { display: inline-block; font-size: 12px; background: var(--accent-soft); color: var(--accent); padding: 2px 9px; border-radius: 999px; font-weight: 600; }
       .badge-free { font-size: 12px; background: #e7f7ee; color: #0f8a4d; padding: 2px 9px; border-radius: 999px; font-weight: 600; }
+
+      .log-list { display: grid; gap: 12px; }
+      .log-item { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+      .log-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-size: 13px; color: var(--muted); }
+      .log-time { font-variant-numeric: tabular-nums; }
+      .log-level { font-size: 12px; background: var(--accent-soft); color: var(--accent); padding: 2px 9px; border-radius: 999px; font-weight: 600; }
+      .log-title { margin: 0 0 6px; }
+      .log-body { max-width: none; }
+      .log-body p { margin: 0; }
 
       .prose { max-width: 720px; }
       .prose h2 { margin-top: 34px; }

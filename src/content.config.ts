@@ -21,4 +21,12 @@ const news = defineCollection({
   }),
 });
 
-export const collections = { tutorials, news };
+const logs = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/logs' }),
+  schema: z.object({
+    date: z.coerce.date(),
+    title: z.string().default('例行动作'),
+  }),
+});
+
+export const collections = { tutorials, news, logs };

@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../components/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+const entries = (await getCollection('logs'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 60);
+
+const rendered = await Promise.all(
+  entries.map(async (entry) => ({
+    entry,
+    Content: (await render(entry)).Content,
+  }))
+);
+
+const dateFmt = (d: Date) =>
+  new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+const timeFmt = (d: Date) =>
+  new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+---
+
+<BaseLayout title="日志 · AI 实操指南" description="数字员工流水线的每日运行动作记录：抓取、汇总、发布。">
+  <h1>数字员工日志</h1>
+  <p class="muted" style="max-width: 620px; margin-bottom: 28px">
+    这支数字员工每天在做什么：抓资讯、写汇总、发文章。每次运行动作都在这里留一行记录。
+  </p>
+
+  <div class="log-list">
+    {rendered.map(({ entry, Content }) => (
+      <article class="log-item">
+        <div class="log-meta">
+          <span class="log-time">{dateFmt(entry.data.date)} · {timeFmt(entry.data.date)}</span>
+          <span class="log-level">自动</span>
+        </div>
+        <h3 class="log-title">{entry.data.title}</h3>
+        <div class="prose log-body"><Content /></div>
+      </article>
+    ))}
+  </div>
+</BaseLayout>

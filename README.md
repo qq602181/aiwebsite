@@ -5,8 +5,9 @@
 ## 技术栈
 
 - **Astro**：静态站，SEO / 性能好，`npm run build` 出纯静态文件。
-- **Markdown 内容**：教程在 `src/content/tutorials/`，资讯在 `src/content/news/`。
+- **Markdown 内容**：教程在 `src/content/tutorials/`，资讯在 `src/content/news/`，数字员工日志在 `src/content/logs/`。
 - **定时任务**：GitHub Actions 每日抓 RSS + Claude 汇总 → 自动提交；每周生成 AI 教程草稿并开 PR。
+- **数字员工日志**：`/log/` 栏目，流水线每次抓取/发布都会往 `src/content/logs/` 追加一条运行记录，公开显示这支数字员工每天做了什么。
 - **SEO**：自动生成 `sitemap.xml`、`rss.xml`、`robots.txt`、canonical / Open Graph / JSON-LD；部署后由 IndexNow 主动推送（Bing 等）。
 - **部署**：GitHub Pages（免费），push 到 `main` 自动构建部署：https://qq602181.github.io/aiwebsite/
 
@@ -47,6 +48,7 @@ free: true
 - 综合科技源按关键词过滤（本地 LLM / 大模型 / Agent / 数字员工等），AI 垂直源不过滤。
 - 设了 `ANTHROPIC_API_KEY`：调 Claude（Haiku）生成中文分组要点。
 - 没设：退回原始标题汇总，保证能跑。
+- 每次运行都会往 `src/content/logs/YYYY-MM-DD.md` 写一条运行日志（抓了多少源、多少条、是否用 Claude 汇总），在 `/log/` 栏目公开展示。
 - 换信息源：改脚本里的 `FEEDS` 数组（`filter: true` 表示需要关键词命中）。
 
 ## 部署上线（GitHub Pages，免费，全自动）

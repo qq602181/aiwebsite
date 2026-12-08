@@ -4,6 +4,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
 const NEWS_DIR = path.resolve('src/content/news');
+const LOGS_DIR = path.resolve('src/content/logs');
 
 // 只选国内可达、且返回真 RSS 的源。AI 专属源不过滤；综合科技源用关键词过滤降噪。
 const FEEDS = [
@@ -126,6 +127,18 @@ async function summarizeWithClaude(items, date) {
   return text || null;
 }
 
+async function writeLog(date, title, text) {
+  try {
+    await fs.mkdir(LOGS_DIR, { recursive: true });
+    const file = path.join(LOGS_DIR, `${date}.md`);
+    const frontmatter = `---\ndate: ${date}\ntitle: ${JSON.stringify(title)}\n---\n\n`;
+    await fs.writeFile(file, frontmatter + text + '\n', 'utf8');
+    console.log(`[log] 已写入 ${path.relative(process.cwd(), file)}`);
+  } catch (e) {
+    console.warn(`[log] 写入失败：${e.message}`);
+  }
+}
+
 function fallbackMarkdown(items) {
   const lines = items.slice(0, 18).map((it) => `- [${it.title}](${it.link})`);
   return (
@@ -148,16 +161,30 @@ async function main() {
 
   if (all.length === 0) {
     console.log('[news] 没有抓到任何条目（可能网络受限），跳过写入。');
+    await writeLog(
+      date,
+      '今日未抓到资讯',
+      '本次从 6 个信息源抓取后没有得到可用条目（可能网络受限），已跳过发布。'
+    );
     return;
   }
 
-  const body = (await summarizeWithClaude(all, date)) || fallbackMarkdown(all);
+  const summary = await summarizeWithClaude(all, date);
+  const body = summary || fallbackMarkdown(all);
   const frontmatter = `---\ntitle: "AI 情报速览 · ${date}"\ndate: ${date}\n---\n\n`;
 
   await fs.mkdir(NEWS_DIR, { recursive: true });
   const file = path.join(NEWS_DIR, `${date}.md`);
   await fs.writeFile(file, frontmatter + body + '\n', 'utf8');
   console.log(`[news] 已写入 ${path.relative(process.cwd(), file)}（${all.length} 条候选）`);
+
+  await writeLog(
+    date,
+    '每日情报已更新',
+    `从 ${FEEDS.length} 个信息源抓取并去重后得到 ${all.length} 条候选资讯，` +
+      `${summary ? '已由 Claude 汇总为中文要点' : '未配置 Claude API，回退为原始标题汇总'}，` +
+      `已发布《AI 情报速览 · ${date}》。`
+  );
 }
 
 main().catch((e) => {
