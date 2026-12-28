@@ -1,3 +1,7 @@
 {
-  "distributed": ["local-llm-ollama", "digital-employees-multi-agent"]
+  "distributed": [
+    "local-llm-ollama",
+    "digital-employees-multi-agent",
+    "local-rag"
+  ]
 }
